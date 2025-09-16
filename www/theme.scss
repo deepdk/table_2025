@@ -18,42 +18,55 @@ $protein: #7B68EE;
   .sub { color: $sub; }
 }
 
-/* FIXED: Inline filters - proper flexbox layout */
+/* FIXED: Better aligned filters */
 .dk-filters {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: 16px;
   background: #fff7ed;
   border: 1px solid $border;
   border-radius: 14px;
   padding: 12px;
-  flex-wrap: nowrap; /* Prevent wrapping */
+  flex-wrap: nowrap;
 }
 
 .dk-search {
-  flex: 1; /* Take remaining space */
-  min-width: 0; /* Allow shrinking */
+  flex: 1;
+  min-width: 0;
   
   .input-group {
+    height: 44px;
+    
     .form-control { 
       border: 0; 
       background: #fff; 
-      height: 44px; 
+      height: 100%;
     }
     .input-group-text { 
       background: #fff; 
       border: 0; 
-      color: #c2792a; 
+      color: #c2792a;
+      height: 100%;
+      display: flex;
+      align-items: center;
     }
   }
 }
 
 .dk-country-filter {
-  flex: 0 0 260px; /* Fixed width, no shrinking */
+  flex: 0 0 280px;
+  display: flex;
+  align-items: center;
+  
+  .shiny-input-container {
+    width: 100%;
+    margin: 0;
+  }
   
   .form-select { 
     height: 44px; 
-    min-width: 260px;
+    border: 1px solid #ddd;
+    background: #fff;
   }
 }
 
@@ -72,10 +85,7 @@ $protein: #7B68EE;
   .dk-country-filter {
     flex: 1 1 auto;
     order: 1;
-    
-    .form-select {
-      min-width: 200px;
-    }
+    min-width: 200px;
   }
 }
 
@@ -169,17 +179,11 @@ $protein: #7B68EE;
 
 .dk-details-img {
   position: relative;
-  height: clamp(220px, 32vh, 360px);
+  height: clamp(220px, 32vh, 360px); /* <-- adjust this to taste */
   border-radius: 12px;
   overflow: hidden;
 }
-
-.dk-details-img img { 
-  width: 100%; 
-  height: 100%; 
-  object-fit: cover; 
-  display: block; 
-}
+.dk-details-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 .dk-overlay {
   position: absolute; 
@@ -206,8 +210,9 @@ $protein: #7B68EE;
   padding: 12px 16px;
   border-radius: 12px;
   min-width: 90px;
-  border: 2px solid transparent;
+  border: 2px solid;
   font-weight: 600;
+  width: 100%;
 }
 
 .dk-stat-calories {
@@ -217,21 +222,21 @@ $protein: #7B68EE;
 }
 
 .dk-stat-fat {
-  background: lighten($fat, 45%);
-  border-color: lighten($fat, 25%);
-  color: darken($fat, 15%);
+  background: #E8F8F2;
+  border-color: #A8E6CA;
+  color: #0D7837;
 }
 
 .dk-stat-carbs {
-  background: lighten($carbs, 45%);
-  border-color: lighten($carbs, 25%);
-  color: darken($carbs, 15%);
+  background: #FEF7E6;
+  border-color: #F2D74D;
+  color: #B8860B;
 }
 
 .dk-stat-protein {
-  background: lighten($protein, 45%);
-  border-color: lighten($protein, 25%);
-  color: darken($protein, 15%);
+  background: #F3F0FF;
+  border-color: #C4B5FD;
+  color: #5B21B6;
 }
 
 .dk-stat-n {

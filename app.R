@@ -263,11 +263,11 @@ server <- function(input, output, session) {
         fat,
         carbs,
         protein,
-        time_total = total_time,
         time_prep = prep_time,
         time_cook = cook_time,
         servings,
-        Nutrition = NA_character_,
+        Macros = NA_character_,
+        Duration = NA_character_,
         Action = NA_character_
       ) |>
       dplyr::select(
@@ -275,8 +275,8 @@ server <- function(input, output, session) {
         country,
         author,
         rating,
-        Nutrition,
-        time_total,
+        Macros,
+        Duration,
         servings,
         Action,
         id,
@@ -308,9 +308,9 @@ server <- function(input, output, session) {
       div(
         class = "dk-details",
         div(
-          class = "row g-3 align-items-stretch",
+          class = "row g-3",
           div(
-            class = "col-12 col-md-4",
+            class = "col-12 col-md-5",
             div(
               class = "dk-details-img",
               img(
@@ -328,37 +328,49 @@ server <- function(input, output, session) {
             )
           ),
           div(
-            class = "col-12 col-md-8",
+            class = "col-12 col-md-7",
             rating_cell(row$avg_rating, row$total_ratings),
             div(
               class = "dk-section-title",
               "Nutritional Information (per serving)"
             ),
             div(
-              class = "d-flex gap-2 flex-wrap mb-2",
+              class = "row g-2 mb-3",
               div(
-                class = "dk-stat",
-                div("CALORIES"),
-                div(class = "dk-stat-n", scales::comma(row$calories %||% 0)),
-                div("kcal")
+                class = "col-6 col-xl-3",
+                div(
+                  class = "dk-stat dk-stat-calories",
+                  div(class = "dk-stat-label", "CALORIES"),
+                  div(class = "dk-stat-n", scales::comma(row$calories %||% 0)),
+                  div(class = "dk-stat-unit", "kcal")
+                )
               ),
               div(
-                class = "dk-stat",
-                div("FAT"),
-                div(class = "dk-stat-n", row$fat %||% 0),
-                div("g")
+                class = "col-6 col-xl-3",
+                div(
+                  class = "dk-stat dk-stat-fat",
+                  div(class = "dk-stat-label", "FAT"),
+                  div(class = "dk-stat-n", row$fat %||% 0),
+                  div(class = "dk-stat-unit", "g")
+                )
               ),
               div(
-                class = "dk-stat",
-                div("CARBS"),
-                div(class = "dk-stat-n", row$carbs %||% 0),
-                div("g")
+                class = "col-6 col-xl-3",
+                div(
+                  class = "dk-stat dk-stat-carbs",
+                  div(class = "dk-stat-label", "CARBS"),
+                  div(class = "dk-stat-n", row$carbs %||% 0),
+                  div(class = "dk-stat-unit", "g")
+                )
               ),
               div(
-                class = "dk-stat",
-                div("PROTEIN"),
-                div(class = "dk-stat-n", row$protein %||% 0),
-                div("g")
+                class = "col-6 col-xl-3",
+                div(
+                  class = "dk-stat dk-stat-protein",
+                  div(class = "dk-stat-label", "PROTEIN"),
+                  div(class = "dk-stat-n", row$protein %||% 0),
+                  div(class = "dk-stat-unit", "g")
+                )
               )
             ),
             div(
@@ -469,10 +481,6 @@ server <- function(input, output, session) {
       highlight = TRUE,
       bordered = FALSE,
       outlined = FALSE,
-      columnGroups = list(
-        colGroup(name = "📊 Nutrition Profile", columns = "Nutrition"),
-        colGroup(name = "⏰ Time Requirements", columns = "time_total")
-      ),
       defaultColDef = colDef(headerClass = "dk-head", align = "left"),
       columns = list(
         # hide helpers
@@ -485,7 +493,7 @@ server <- function(input, output, session) {
         time_prep = colDef(show = FALSE),
         time_cook = colDef(show = FALSE),
         name = colDef(
-          name = htmltools::HTML("🍽️ Recipe"),
+          name = htmltools::HTML("Recipe"),
           minWidth = 280,
           html = TRUE,
           cell = function(value, index) {
@@ -508,19 +516,19 @@ server <- function(input, output, session) {
           }
         ),
         country = colDef(
-          name = htmltools::HTML("🌍 Country"),
+          name = htmltools::HTML("Country"),
           html = TRUE,
           minWidth = 110,
           cell = \(v) pill(v)
         ),
-        author = colDef(name = htmltools::HTML("👤 Author"), minWidth = 140),
+        author = colDef(name = htmltools::HTML("Author"), minWidth = 140),
         rating = colDef(
-          name = htmltools::HTML("⭐ Rating"),
+          name = htmltools::HTML("Rating"),
           html = TRUE,
           minWidth = 180,
           cell = \(v, i) rating_cell(v, disp$total_ratings[i])
         ),
-        Nutrition = colDef(
+        Macros = colDef(
           name = htmltools::HTML("Macros"),
           html = TRUE,
           minWidth = 160,
@@ -533,14 +541,18 @@ server <- function(input, output, session) {
             )
           }
         ),
-        time_total = colDef(
+        Duration = colDef(
           name = htmltools::HTML("Duration"),
           html = TRUE,
           minWidth = 140,
-          cell = \(v, i) time_cell(v, disp$time_prep[i], disp$time_cook[i])
+          cell = \(v, i) time_cell(
+            df_master$total_time[df_master$id == disp$id[i]][1],
+            disp$time_prep[i],
+            disp$time_cook[i]
+          )
         ),
         servings = colDef(
-          name = htmltools::HTML("👥 Servings"),
+          name = htmltools::HTML("Servings"),
           html = TRUE,
           minWidth = 110,
           cell = \(v) servings_cell(v)
