@@ -152,10 +152,10 @@ load_data <- function() {
         ~ suppressWarnings(as.numeric(.x))
       ),
       across(
-        c(total_ratings, reviews, prep_time, cook_time, total_time, servings),
+        c(total_ratings, reviews, prep_time, cook_time, total_time, servings), # nolint
         ~ suppressWarnings(as.integer(.x))
       ),
-      url_image = dplyr::coalesce(url_image, ""),
+      url_image = dplyr::coalesce(url_image, ""), # nolint
       url_image = ifelse(
         url_image == "",
         "https://placehold.co/800x600?text=No+Image",
@@ -308,14 +308,14 @@ server <- function(input, output, session) {
       div(
         class = "dk-details",
         div(
-          class = "row g-3",
+          class = "row g-3 dk-details-body align-items-start",
           div(
-            class = "col-12 col-md-5",
+            class = "col-12 col-md-auto dk-details-media",
             div(
               class = "dk-details-img",
               img(
                 src = row$url_image,
-                class = "img-fluid w-100 h-100 object-fit-cover"
+                class = "img-fluid w-300 h-300 object-fit-cover"
               ),
               div(
                 class = "dk-overlay",
@@ -328,130 +328,133 @@ server <- function(input, output, session) {
             )
           ),
           div(
-            class = "col-12 col-md-7",
-            rating_cell(row$avg_rating, row$total_ratings),
+            class = "col-12 col-md dk-details-content",
             div(
-              class = "dk-section-title",
-              "Nutritional Information (per serving)"
-            ),
-            div(
-              class = "row g-2 mb-3",
+              class = "dk-details-main",
+              rating_cell(row$avg_rating, row$total_ratings),
               div(
-                class = "col-6 col-xl-3",
-                div(
-                  class = "dk-stat dk-stat-calories",
-                  div(class = "dk-stat-label", "CALORIES"),
-                  div(class = "dk-stat-n", scales::comma(row$calories %||% 0)),
-                  div(class = "dk-stat-unit", "kcal")
-                )
+                class = "dk-section-title",
+                "Nutritional Information (per serving)"
               ),
               div(
-                class = "col-6 col-xl-3",
+                class = "row g-2 mb-3",
                 div(
-                  class = "dk-stat dk-stat-fat",
-                  div(class = "dk-stat-label", "FAT"),
-                  div(class = "dk-stat-n", row$fat %||% 0),
-                  div(class = "dk-stat-unit", "g")
-                )
-              ),
-              div(
-                class = "col-6 col-xl-3",
-                div(
-                  class = "dk-stat dk-stat-carbs",
-                  div(class = "dk-stat-label", "CARBS"),
-                  div(class = "dk-stat-n", row$carbs %||% 0),
-                  div(class = "dk-stat-unit", "g")
-                )
-              ),
-              div(
-                class = "col-6 col-xl-3",
-                div(
-                  class = "dk-stat dk-stat-protein",
-                  div(class = "dk-stat-label", "PROTEIN"),
-                  div(class = "dk-stat-n", row$protein %||% 0),
-                  div(class = "dk-stat-unit", "g")
-                )
-              )
-            ),
-            div(
-              class = "mb-3",
-              div(class = "fw-semibold mb-1", "Macro Mix"),
-              tags$div(
-                class = "progress dk-prog",
-                tags$div(
-                  class = "progress-bar dk-fat",
-                  role = "progressbar",
-                  style = sprintf("width:%0.1f%%", pf)
+                  class = "col-6 col-xl-3",
+                  div(
+                    class = "dk-stat dk-stat-calories",
+                    div(class = "dk-stat-label", "CALORIES"),
+                    div(class = "dk-stat-n", scales::comma(row$calories %||% 0)),
+                    div(class = "dk-stat-unit", "kcal")
+                  )
                 ),
-                tags$div(
-                  class = "progress-bar dk-carbs",
-                  role = "progressbar",
-                  style = sprintf("width:%0.1f%%", pc)
+                div(
+                  class = "col-6 col-xl-3",
+                  div(
+                    class = "dk-stat dk-stat-fat",
+                    div(class = "dk-stat-label", "FAT"),
+                    div(class = "dk-stat-n", row$fat %||% 0),
+                    div(class = "dk-stat-unit", "g")
+                  )
                 ),
+                div(
+                  class = "col-6 col-xl-3",
+                  div(
+                    class = "dk-stat dk-stat-carbs",
+                    div(class = "dk-stat-label", "CARBS"),
+                    div(class = "dk-stat-n", row$carbs %||% 0),
+                    div(class = "dk-stat-unit", "g")
+                  )
+                ),
+                div(
+                  class = "col-6 col-xl-3",
+                  div(
+                    class = "dk-stat dk-stat-protein",
+                    div(class = "dk-stat-label", "PROTEIN"),
+                    div(class = "dk-stat-n", row$protein %||% 0),
+                    div(class = "dk-stat-unit", "g")
+                  )
+                )
+              ),
+              div(
+                class = "mb-3",
+                div(class = "fw-semibold mb-1", "Macro Mix"),
                 tags$div(
-                  class = "progress-bar dk-protein",
-                  role = "progressbar",
-                  style = sprintf("width:%0.1f%%", pp)
+                  class = "progress dk-prog",
+                  tags$div(
+                    class = "progress-bar dk-fat",
+                    role = "progressbar",
+                    style = sprintf("width:%0.1f%%", pf)
+                  ),
+                  tags$div(
+                    class = "progress-bar dk-carbs",
+                    role = "progressbar",
+                    style = sprintf("width:%0.1f%%", pc)
+                  ),
+                  tags$div(
+                    class = "progress-bar dk-protein",
+                    role = "progressbar",
+                    style = sprintf("width:%0.1f%%", pp)
+                  )
+                ),
+                div(
+                  class = "small text-muted mt-1",
+                  span(class = "me-3", span(class = "dk-dot dk-fat"), " Fat"),
+                  span(class = "me-3", span(class = "dk-dot dk-carbs"), " Carbs"),
+                  span(span(class = "dk-dot dk-protein"), " Protein")
                 )
               ),
               div(
-                class = "small text-muted mt-1",
-                span(class = "me-3", span(class = "dk-dot dk-fat"), " Fat"),
-                span(class = "me-3", span(class = "dk-dot dk-carbs"), " Carbs"),
-                span(span(class = "dk-dot dk-protein"), " Protein")
+                class = "row g-3 mb-3",
+                div(
+                  class = "col-6 col-lg-3",
+                  div(
+                    class = "dk-timecard",
+                    div("Prep"),
+                    div(
+                      class = "dk-timebig",
+                      paste0(row$prep_time %||% 0, " min")
+                    )
+                  )
+                ),
+                div(
+                  class = "col-6 col-lg-3",
+                  div(
+                    class = "dk-timecard",
+                    div("Cook"),
+                    div(
+                      class = "dk-timebig",
+                      paste0(row$cook_time %||% 0, " min")
+                    )
+                  )
+                ),
+                div(
+                  class = "col-6 col-lg-3",
+                  div(
+                    class = "dk-timecard",
+                    div("Total"),
+                    div(
+                      class = "dk-timebig",
+                      paste0(row$total_time %||% 0, " min")
+                    )
+                  )
+                ),
+                div(
+                  class = "col-6 col-lg-3",
+                  div(
+                    class = "dk-timecard",
+                    div("Servings"),
+                    div(class = "dk-timebig", row$servings %||% 0)
+                  )
+                )
+              ),
+              tags$h6("Ingredients"),
+              div(
+                class = "dk-ingwrap mb-2",
+                lapply(ing, \(x) span(class = "dk-ing", x))
               )
             ),
             div(
-              class = "row g-3 mb-3",
-              div(
-                class = "col-6 col-lg-3",
-                div(
-                  class = "dk-timecard",
-                  div("Prep"),
-                  div(
-                    class = "dk-timebig",
-                    paste0(row$prep_time %||% 0, " min")
-                  )
-                )
-              ),
-              div(
-                class = "col-6 col-lg-3",
-                div(
-                  class = "dk-timecard",
-                  div("Cook"),
-                  div(
-                    class = "dk-timebig",
-                    paste0(row$cook_time %||% 0, " min")
-                  )
-                )
-              ),
-              div(
-                class = "col-6 col-lg-3",
-                div(
-                  class = "dk-timecard",
-                  div("Total"),
-                  div(
-                    class = "dk-timebig",
-                    paste0(row$total_time %||% 0, " min")
-                  )
-                )
-              ),
-              div(
-                class = "col-6 col-lg-3",
-                div(
-                  class = "dk-timecard",
-                  div("Servings"),
-                  div(class = "dk-timebig", row$servings %||% 0)
-                )
-              )
-            ),
-            tags$h6("Ingredients"),
-            div(
-              class = "dk-ingwrap mb-2",
-              lapply(ing, \(x) span(class = "dk-ing", x))
-            ),
-            div(
-              class = "d-flex justify-content-between align-items-center",
+              class = "dk-details-footer d-flex justify-content-between align-items-center",
               tags$a(
                 href = row$url %||% "#",
                 target = "_blank",
