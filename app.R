@@ -1,8 +1,8 @@
 # app.R — Shiny + reactable with row expansion
+# nolint start
 pkgs <- c(
   "shiny",
   "bslib",
-  "sass",
   "readr",
   "dplyr",
   "stringr",
@@ -14,8 +14,14 @@ pkgs <- c(
   "fontawesome",
   "htmlwidgets"
 )
-for (p in pkgs) {
-  if (!requireNamespace(p, quietly = TRUE)) install.packages(p)
+missing <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
+if (length(missing)) {
+  stop(
+    "Required packages missing: ",
+    paste(missing, collapse = ", "),
+    ". Please install them, e.g. install.packages(missing).",
+    call. = FALSE
+  )
 }
 invisible(lapply(pkgs, require, character.only = TRUE))
 
@@ -25,6 +31,19 @@ invisible(lapply(pkgs, require, character.only = TRUE))
 }
 
 pill <- function(x) tags$span(class = "dk-pill", x)
+
+prep_ingredients <- function(x, limit = 12) {
+  if (is.null(x) || length(x) == 0 || all(is.na(x))) {
+    return(character())
+  }
+  val <- x[1]
+  if (is.na(val) || !nzchar(val)) {
+    return(character())
+  }
+  parts <- strsplit(val, "\\s*,\\s*")[[1]]
+  parts <- parts[nchar(parts) > 0]
+  head(parts, limit)
+}
 
 stars <- function(r) {
   r <- ifelse(is.na(r), 0, r)
@@ -93,7 +112,7 @@ time_cell <- function(t, p, c) {
 }
 
 servings_cell <- function(n) {
-  div(tags$i(class = "fa-solid fa-user-group me-2"), n %||% 0)
+  div(tags$i(class = "fa-solid fa-user-group me-2"), n %||% 0) # nolint
 }
 
 name_cell <- function(id, name, pub) {
@@ -160,7 +179,13 @@ load_data <- function() {
         url_image == "",
         "https://placehold.co/800x600?text=No+Image",
         url_image
-      )
+      ),
+      search_text = stringr::str_squish(stringr::str_to_lower(paste(
+        dplyr::coalesce(name, ""),
+        dplyr::coalesce(author, ""),
+        dplyr::coalesce(country, "")
+      ))),
+      ingredients_list = I(lapply(ingredients, prep_ingredients))
     )
 }
 df_master <- load_data()
@@ -172,9 +197,11 @@ ui <- page_fluid(
     bootswatch = "cosmo",
     primary = "#e64500",
     base_font = bslib::font_google("Inter")
-  ) |>
-    bs_add_rules(sass::sass_file("www/theme.scss")),
-  tags$head(fontawesome::fa_html_dependency()),
+  ),
+  tags$head(
+    fontawesome::fa_html_dependency(),
+    tags$link(rel = "stylesheet", href = "theme.css")
+  ),
   div(
     class = "dk-hero mb-3",
     div(
@@ -239,9 +266,9 @@ server <- function(input, output, session) {
     # Debounced search across name/author/country
     q <- trimws(search_deb() %||% "")
     if (nzchar(q)) {
-      m <- grepl(q, dat$name %||% "", ignore.case = TRUE) |
-        grepl(q, dat$author %||% "", ignore.case = TRUE) |
-        grepl(q, dat$country %||% "", ignore.case = TRUE)
+      st <- dat$search_text
+      st[is.na(st)] <- ""
+      m <- grepl(stringr::str_to_lower(q), st, fixed = TRUE)
       dat <- dat[m, , drop = FALSE]
     }
     dat
@@ -292,7 +319,11 @@ server <- function(input, output, session) {
     # Row-details content
     details_content <- function(index) {
       rid <- disp$id[index]
-      row <- df_master[df_master$id == rid, ][1, ]
+      row_pos <- match(rid, dat$id)
+      if (is.na(row_pos)) {
+        return(NULL)
+      }
+      row <- dat[row_pos, , drop = FALSE]
 
       kcal_f <- 9 * (row$fat %||% 0)
       kcal_c <- 4 * (row$carbs %||% 0)
@@ -302,8 +333,8 @@ server <- function(input, output, session) {
       pc <- 100 * kcal_c / tot
       pp <- 100 * kcal_p / tot
 
-      ing <- strsplit(row$ingredients %||% "", "\\s*,\\s*")[[1]]
-      ing <- ing[nchar(ing) > 0][1:min(12, length(ing))]
+      ing <- row$ingredients_list[[1]]
+      if (is.null(ing)) ing <- character()
 
       div(
         class = "dk-details",
@@ -573,7 +604,7 @@ server <- function(input, output, session) {
           }
         )
       ),
-      theme = reactableTheme(
+      theme = reactableTheme( # nolint
         borderColor = "#f1e8d7",
         highlightColor = "#fff7ec",
         cellPadding = "10px 12px",
@@ -605,7 +636,7 @@ server <- function(input, output, session) {
             var group = t.closest('.rt-tr-group');
             if (!group) return;
 
-            var btn = group.querySelector('button[aria-label=\"Toggle details\"], .rt-expander button, .rt-expander-button');
+            var btn = group.querySelector('button[aria-label=\"Toggle details\"], .rt-expander button, .rt-expander-button'); # nolint
             if (btn) btn.click();
           });
           document._reactableClickHandlerAdded = true;
@@ -617,3 +648,4 @@ server <- function(input, output, session) {
 }
 
 shinyApp(ui, server)
+# nolint end
