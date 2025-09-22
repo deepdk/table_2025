@@ -1,3 +1,13 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap");
+body {
+  font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6,
+.display-1, .display-2, .display-3, .display-4 {
+  font-family: "Poppins", "Helvetica Neue", Arial, sans-serif;
+}
+
 .dk-hero {
   background: linear-gradient(180deg, #FFF6E8 0%, #fff 100%);
   border: 1px solid #f1e8d7;
@@ -312,6 +322,7 @@
   margin-bottom: .5rem;
   font-weight: 700;
   color: #6b5a4a;
+  font-family: "Poppins", "Helvetica Neue", Arial, sans-serif;
 }
 
 .dk-stat {

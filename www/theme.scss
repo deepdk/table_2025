@@ -1,4 +1,6 @@
 // www/theme.scss
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap');
+
 $brand:   #e64500;
 $cream:   #FFF6E8;
 $border:  #f1e8d7;
@@ -8,6 +10,18 @@ $gold:    #f4b400;
 $fat:     #1AAE6F;
 $carbs:   #E5A900;
 $protein: #7B68EE;
+
+$font-body: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+$font-display: 'Poppins', 'Helvetica Neue', Arial, sans-serif;
+
+body {
+  font-family: $font-body;
+}
+
+h1, h2, h3, h4, h5, h6,
+.display-1, .display-2, .display-3, .display-4 {
+  font-family: $font-display;
+}
 
 .dk-hero {
   background: linear-gradient(180deg, $cream 0%, #fff 100%);
@@ -255,6 +269,7 @@ $protein: #7B68EE;
   margin-bottom: .5rem; 
   font-weight: 700; 
   color: #6b5a4a; 
+  font-family: $font-display;
 }
 
 .dk-stat {

@@ -196,7 +196,8 @@ ui <- page_fluid(
     version = 5,
     bootswatch = "cosmo",
     primary = "#e64500",
-    base_font = bslib::font_google("Inter")
+    base_font = bslib::font_google("Inter"),
+    heading_font = bslib::font_google("Poppins")
   ),
   tags$head(
     fontawesome::fa_html_dependency(),
