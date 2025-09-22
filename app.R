@@ -636,7 +636,7 @@ server <- function(input, output, session) {
             var group = t.closest('.rt-tr-group');
             if (!group) return;
 
-            var btn = group.querySelector('button[aria-label=\"Toggle details\"], .rt-expander button, .rt-expander-button'); # nolint
+            var btn = group.querySelector('button[aria-label=\"Toggle details\"], .rt-expander button, .rt-expander-button');
             if (btn) btn.click();
           });
           document._reactableClickHandlerAdded = true;
