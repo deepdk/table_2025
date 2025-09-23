@@ -1,13 +1,17 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap");
+/* System fonts only — no webfont imports */
 body {
-  font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial,
+               "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
 }
 
 h1, h2, h3, h4, h5, h6,
 .display-1, .display-2, .display-3, .display-4 {
-  font-family: "Poppins", "Helvetica Neue", Arial, sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial,
+               "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
+  font-weight: 700;
 }
 
+/* ----- Hero ----- */
 .dk-hero {
   background: linear-gradient(180deg, #FFF6E8 0%, #fff 100%);
   border: 1px solid #f1e8d7;
@@ -137,17 +141,9 @@ h1, h2, h3, h4, h5, h6,
   background: #f2efe8;
 }
 
-.dk-fat {
-  background: #1AAE6F !important;
-}
-
-.dk-carbs {
-  background: #E5A900 !important;
-}
-
-.dk-protein {
-  background: #7B68EE !important;
-}
+.dk-fat { background: #1AAE6F !important; }
+.dk-carbs { background: #E5A900 !important; }
+.dk-protein { background: #7B68EE !important; }
 
 .dk-dot {
   display: inline-block;
@@ -157,17 +153,9 @@ h1, h2, h3, h4, h5, h6,
   margin-right: 6px;
 }
 
-.dk-dot.dk-fat {
-  background: #1AAE6F;
-}
-
-.dk-dot.dk-carbs {
-  background: #E5A900;
-}
-
-.dk-dot.dk-protein {
-  background: #7B68EE;
-}
+.dk-dot.dk-fat { background: #1AAE6F; }
+.dk-dot.dk-carbs { background: #E5A900; }
+.dk-dot.dk-protein { background: #7B68EE; }
 
 .dk-time .fa-clock {
   color: #c73a0f;
@@ -253,7 +241,7 @@ h1, h2, h3, h4, h5, h6,
   right: 0;
   bottom: 0;
   padding: 14px 16px;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.55) 100%);
+  background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.55) 100%);
   color: #fff;
 }
 
@@ -262,22 +250,16 @@ h1, h2, h3, h4, h5, h6,
   font-size: 1.15rem;
 }
 
-.dk-overlay .dk-sub {
-  opacity: .9;
-}
+.dk-overlay .dk-sub { opacity: .9; }
 
-.dk-details-body {
-  align-items: flex-start;
-}
+.dk-details-body { align-items: flex-start; }
 
 .dk-details-media {
   display: flex;
   justify-content: center;
 }
 
-.dk-details-media .dk-details-img {
-  flex: 0 0 auto;
-}
+.dk-details-media .dk-details-img { flex: 0 0 auto; }
 
 .dk-details-content {
   display: flex;
@@ -300,20 +282,11 @@ h1, h2, h3, h4, h5, h6,
 }
 
 @media (max-width: 767.98px) {
-  .dk-details-content {
-    gap: 1.25rem;
-  }
-  .dk-details-media {
-    justify-content: flex-start;
-  }
-  .dk-details-img {
-    width: 200px;
-    height: 200px;
-  }
+  .dk-details-content { gap: 1.25rem; }
+  .dk-details-media { justify-content: flex-start; }
+  .dk-details-img { width: 200px; height: 200px; }
   .dk-details-footer {
-    border-top: 0;
-    padding-top: 0;
-    margin-top: 0;
+    border-top: 0; padding-top: 0; margin-top: 0;
   }
 }
 
@@ -322,7 +295,8 @@ h1, h2, h3, h4, h5, h6,
   margin-bottom: .5rem;
   font-weight: 700;
   color: #6b5a4a;
-  font-family: "Poppins", "Helvetica Neue", Arial, sans-serif;
+  /* inherit system font instead of Google font */
+  font-family: inherit;
 }
 
 .dk-stat {
