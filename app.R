@@ -101,7 +101,7 @@ action_btn <- function(id) {
 
 # ---- data (RDS cache for fast startup) ----
 load_data <- function() {
-  rds_path <- "cuisines_with_images.rds"
+  rds_path <- "cuisines_with_images_1000.rds"
   csv_path <- "cuisines_with_images.csv"
 
   if (file.exists(rds_path)) {
@@ -109,7 +109,8 @@ load_data <- function() {
   }
 
   # Fallback: first boot on server; compute once and cache
-  raw <- readr::read_csv(csv_path, show_col_types = FALSE)
+  # LIMIT TO FIRST 1000 ROWS
+  raw <- readr::read_csv(csv_path, show_col_types = FALSE, n_max = 1000)
   need <- c(
     "name", "country", "url", "author", "date_published", "ingredients",
     "calories", "fat", "carbs", "protein", "avg_rating", "total_ratings",
@@ -159,7 +160,8 @@ ui <- page_fluid(
     div(
       class = "d-flex align-items-center gap-3",
       span(icon("hat-chef"), class = "fs-3"),
-      h3("Culinary Collection Dashboard")
+      h3("Culinary Collection Dashboard"),
+      span(class = "badge bg-secondary ms-2", paste(nrow(df_master), "recipes"))
     ),
     div(
       class = "sub mt-1",
