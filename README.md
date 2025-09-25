@@ -2,6 +2,8 @@
 
 Interactive Shiny dashboard for exploring hundreds of Allrecipes dishes with rich nutritional summaries, recipe timings, and imagery. The app combines the TidyTuesday 2025 cuisine dataset with scraped image URLs, then presents the results in a responsive `reactable` table with detailed drill-downs.
 
+[Launch the live app](https://deepalikank.shinyapps.io/table_2025/).
+
 ## Features
 - Search across recipe name, author, and country with instant debounced filtering.
 - Filter recipes by country and view aggregate counts in a hero header.
@@ -60,4 +62,3 @@ Ensure your account has access to the necessary packages and outbound network fo
 
 ## License
 No license file has been provided. Add one before distributing the code publicly.
-
