@@ -58,14 +58,19 @@ rating_cell <- function(r, n) {
 
 macro_bars <- function(f, c, p, cal) {
   vals <- c(f, c, p)
+  labels <- c("F", "C", "P")
   maxv <- max(1, vals, na.rm = TRUE)
   cols <- c("#1AAE6F", "#E5A900", "#7B68EE")
   bars <- Map(
-    function(v, col) {
+    function(v, col, lbl) {
       h <- 36 * v / maxv
-      div(class = "dk-mbar", style = sprintf("height:%spx;background:%s", round(h, 1), col))
+      div(
+        class = "dk-mbar",
+        style = sprintf("height:%spx;background:%s", round(h, 1), col),
+        title = sprintf("%s: %sg", lbl, round(v, 1))
+      )
     },
-    vals, cols
+    vals, cols, labels
   )
   div(
     class = "d-flex flex-column align-items-start dk-macro",
@@ -157,19 +162,44 @@ ui <- page_fluid(
   ),
   div(
     class = "dk-hero mb-3",
+    # Decorative food icons
     div(
-      class = "d-flex align-items-center gap-3",
-      span(icon("hat-chef"), class = "fs-3"),
-      h3("Culinary Collection Dashboard"),
-      span(class = "badge bg-secondary ms-2", paste(nrow(df_master), "recipes"))
+      class = "dk-hero-decor",
+      span(class = "dk-decor-icon dk-decor-1", icon("pepper-hot")),
+      span(class = "dk-decor-icon dk-decor-2", icon("carrot")),
+      span(class = "dk-decor-icon dk-decor-3", icon("lemon")),
+      span(class = "dk-decor-icon dk-decor-4", icon("apple-whole")),
+      span(class = "dk-decor-icon dk-decor-5", icon("fish"))
     ),
     div(
-      class = "sub mt-1",
-      HTML("🍴 Explore delicious recipes from around the world with detailed nutritional insights")
+      class = "dk-hero-content",
+      div(
+        class = "d-flex align-items-center gap-3 flex-wrap",
+        div(class = "dk-hero-icon", icon("utensils")),
+        div(
+          h3("Culinary Collection"),
+          div(class = "dk-hero-tagline", "Your Recipe Discovery Hub")
+        ),
+        span(class = "badge dk-badge-recipes",
+             icon("bowl-food", class = "me-1"),
+             paste(scales::comma(nrow(df_master)), "recipes"))
+      ),
+      div(
+        class = "dk-hero-stats mt-3",
+        div(class = "dk-hero-stat",
+            icon("globe", class = "me-2"),
+            span(length(unique(df_master$country)), " cuisines")),
+        div(class = "dk-hero-stat",
+            icon("star", class = "me-2"),
+            span("Top-rated recipes")),
+        div(class = "dk-hero-stat",
+            icon("clock", class = "me-2"),
+            span("Quick & easy filters"))
+      )
     )
   ),
 
-  # Filters
+  # Filters - Enhanced with more options
   div(
     class = "dk-filters mb-3",
     div(
@@ -177,10 +207,7 @@ ui <- page_fluid(
       div(
         class = "input-group",
         span(class = "input-group-text", icon("magnifying-glass")),
-        tags$input(
-          type = "text", class = "form-control", id = "search",
-          placeholder = "Search recipes or authors...", value = ""
-        )
+        textInput("search", NULL, placeholder = "Search recipes or authors...", width = "100%")
       )
     ),
     div(
@@ -190,8 +217,43 @@ ui <- page_fluid(
         choices = c("All Countries", sort(unique(df_master$country %||% ""))),
         selected = "All Countries", width = "100%"
       )
+    ),
+    div(
+      class = "dk-rating-filter",
+      selectInput(
+        "min_rating", NULL,
+        choices = c("Any Rating" = "0", "4+ Stars" = "4", "4.5+ Stars" = "4.5", "5 Stars" = "5"),
+        selected = "0", width = "100%"
+      )
+    ),
+    div(
+      class = "dk-clear-filter",
+      actionButton("clear_filters", "Clear", icon = icon("xmark"), class = "btn-outline-secondary")
     )
   ),
+
+  # Results info bar
+  div(
+    class = "dk-results-bar mb-2",
+    div(
+      class = "d-flex justify-content-between align-items-center",
+      div(
+        class = "dk-result-count",
+        uiOutput("result_count", inline = TRUE)
+      ),
+      div(
+        class = "dk-page-size",
+        span(class = "me-2 text-muted small", "Show:"),
+        selectInput(
+          "page_size", NULL,
+          choices = c("10" = "10", "25" = "25", "50" = "50"),
+          selected = "10", width = "80px"
+        )
+      )
+    )
+  ),
+
+  # Table output
   reactableOutput("tbl")
 )
 
@@ -200,12 +262,29 @@ server <- function(input, output, session) {
   # Debounced search
   search_deb <- shiny::debounce(reactive(input$search), 300)
 
+  # Clear filters handler
+  observeEvent(input$clear_filters, {
+    updateSelectInput(session, "country", selected = "All Countries")
+    updateSelectInput(session, "min_rating", selected = "0")
+    updateTextInput(session, "search", value = "")
+  })
+
   # Filtered data
   filtered <- reactive({
     dat <- df_master
+
+    # Country filter
     if (!is.null(input$country) && input$country != "All Countries") {
       dat <- dat[dat$country == input$country, , drop = FALSE]
     }
+
+    # Rating filter
+    min_rating <- as.numeric(input$min_rating %||% "0")
+    if (min_rating > 0) {
+      dat <- dat[!is.na(dat$avg_rating) & dat$avg_rating >= min_rating, , drop = FALSE]
+    }
+
+    # Text search
     q <- trimws(search_deb() %||% "")
     if (nzchar(q)) {
       st <- dat$search_text
@@ -214,6 +293,21 @@ server <- function(input, output, session) {
       dat <- dat[m, , drop = FALSE]
     }
     dat
+  })
+
+  # Result count display
+  output$result_count <- renderUI({
+    n <- nrow(filtered())
+    total <- nrow(df_master)
+    if (n == total) {
+      tags$span(class = "text-muted small", paste("Showing all", scales::comma(n), "recipes"))
+    } else {
+      tags$span(
+        class = "small",
+        tags$strong(scales::comma(n)),
+        tags$span(class = "text-muted", paste("of", scales::comma(total), "recipes"))
+      )
+    }
   })
 
   # Table render with row expansion
@@ -225,12 +319,12 @@ server <- function(input, output, session) {
         id, name, country, author,
         rating = avg_rating, total_ratings,
         calories, fat, carbs, protein,
-        time_prep = prep_time, time_cook = cook_time, servings,
-        Macros = NA_character_, Duration = NA_character_, Action = NA_character_
+        time_prep = prep_time, time_cook = cook_time, total_time, servings,
+        Macros = NA_character_, Duration = total_time, Action = NA_character_
       ) |>
       dplyr::select(
         name, country, author, rating, Macros, Duration, servings, Action,
-        id, total_ratings, calories, fat, carbs, protein, time_prep, time_cook
+        id, total_ratings, calories, fat, carbs, protein, time_prep, time_cook, total_time
       )
 
     details_content <- function(index) {
@@ -389,14 +483,20 @@ server <- function(input, output, session) {
       )
     }
 
+    # Get dynamic page size
+    page_size <- as.integer(input$page_size %||% "10")
+
     tbl <- reactable(
       disp,
       details = details_content,
-      defaultPageSize = 10,
+      defaultPageSize = page_size,
       pagination = TRUE,
+      showPageSizeOptions = FALSE,
       searchable = FALSE, filterable = FALSE,
       highlight = TRUE, bordered = FALSE, outlined = FALSE,
-      defaultColDef = colDef(headerClass = "dk-head", align = "left"),
+      striped = TRUE,
+      defaultSorted = list(rating = "desc"),
+      defaultColDef = colDef(headerClass = "dk-head", align = "left", sortable = FALSE),
       columns = list(
         id = colDef(show = FALSE),
         total_ratings = colDef(show = FALSE),
@@ -406,6 +506,7 @@ server <- function(input, output, session) {
         protein = colDef(show = FALSE),
         time_prep = colDef(show = FALSE),
         time_cook = colDef(show = FALSE),
+        total_time = colDef(show = FALSE),
         name = colDef(
           name = htmltools::HTML("Recipe"), minWidth = 280, html = TRUE,
           cell = function(value, index) {
@@ -426,6 +527,7 @@ server <- function(input, output, session) {
         author = colDef(name = htmltools::HTML("Author"), minWidth = 140),
         rating = colDef(
           name = htmltools::HTML("Rating"), html = TRUE, minWidth = 180,
+          sortable = TRUE,
           cell = \(v, i) rating_cell(v, disp$total_ratings[i])
         ),
         Macros = colDef(
@@ -434,17 +536,19 @@ server <- function(input, output, session) {
         ),
         Duration = colDef(
           name = htmltools::HTML("Duration"), html = TRUE, minWidth = 140,
+          sortable = TRUE,
           cell = \(v, i) time_cell(
-            df_master$total_time[df_master$id == disp$id[i]][1],
+            disp$total_time[i],
             disp$time_prep[i], disp$time_cook[i]
           )
         ),
         servings = colDef(
           name = htmltools::HTML("Servings"), html = TRUE, minWidth = 110,
+          sortable = TRUE,
           cell = \(v) servings_cell(v)
         ),
         Action = colDef(
-          name = "Actions", html = TRUE, minWidth = 130,
+          name = "", html = TRUE, minWidth = 130, sortable = FALSE,
           cell = \(v, i) tags$button(
             class = "btn btn-sm btn-dk js-expand",
             `data-id` = disp$id[i], "View Details"
@@ -454,7 +558,8 @@ server <- function(input, output, session) {
       theme = reactableTheme(
         borderColor = "#f1e8d7",
         highlightColor = "#fff7ec",
-        cellPadding = "10px 12px",
+        cellPadding = "10px 14px",
+        stripedColor = "#FFFBF5",
         headerStyle = list(
           background = "#FFF6E8", borderColor = "#f1e8d7",
           fontWeight = 600, color = "#5c3d2e"
