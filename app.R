@@ -177,8 +177,8 @@ ui <- page_fluid(
         class = "d-flex align-items-center gap-3 flex-wrap",
         div(class = "dk-hero-icon", icon("utensils")),
         div(
-          h3("Culinary Collection"),
-          div(class = "dk-hero-tagline", "Your Recipe Discovery Hub")
+          h3("✨ Gourmet Journey ✨"),
+          div(class = "dk-hero-tagline", "Discover Exquisite Flavors from Around the World")
         ),
         span(class = "badge dk-badge-recipes",
              icon("bowl-food", class = "me-1"),
